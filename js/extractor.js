@@ -195,6 +195,26 @@ export function parseRecipeFromHTML(html, defaultName = null) {
   return parse(best.text, best.name ?? fallbackName);
 }
 
+/**
+ * Pasted text (Live Text from a screenshot, or a copied page). With one recipe
+ * in it, parse every line so the review can list the lines that were skipped;
+ * name it after the heading the extractor finds above the settings. With
+ * several recipes, take the most complete one, like parseRecipeFromText.
+ */
+export function parsePastedText(text, defaultName = 'Imported Recipe') {
+  const scored = recipeBlocks(text).filter((b) => b.score > 0);
+  if (scored.length > 1) return parseRecipeFromText(text, defaultName);
+  const full = parse(text, defaultName);
+  const heading = scored[0]?.name;
+  if (heading && heading !== full.recipe.name) {
+    if (full.recognized.has('name')) full.unrecognizedLines.unshift(full.recipe.name);
+    full.recipe.name = heading;
+    full.unrecognizedLines = full.unrecognizedLines.filter((l) => l.trim() !== heading);
+    full.recognized.add('name');
+  }
+  return full;
+}
+
 // MARK: Helpers
 
 /** Trimmed, non-empty lines, with a bare "Label:" joined to the value on the next line. */

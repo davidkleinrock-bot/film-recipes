@@ -194,3 +194,35 @@ test('finds a web link in pasted text', () => {
   assert.equal(findWebURL('see https://example.com/recipe/1). thanks')?.href, 'https://example.com/recipe/1');
   assert.equal(findWebURL('Film Simulation: Velvia'), null);
 });
+
+import { parsePastedText } from '../js/extractor.js';
+
+test('pasted Live Text keeps skipped lines and the name', () => {
+  const res = parsePastedText(`Kodachrome Vibes
+Shared by a friend — try it at sunset!
+Film Simulation: Classic Chrome
+Highlight: -1`);
+  assert.equal(res.recipe.name, 'Kodachrome Vibes');
+  assert.deepEqual(res.unrecognizedLines, ['Shared by a friend — try it at sunset!']);
+});
+
+test('pasted page text: heading above the settings wins, nav line kept as skipped', () => {
+  const res = parsePastedText(`Menu
+Harbor Fog
+Film Simulation: Classic Negative
+Grain Effect: Weak, Small`);
+  assert.equal(res.recipe.name, 'Harbor Fog');
+  assert.deepEqual(res.unrecognizedLines, ['Menu']);
+});
+
+test('pasted text with two recipes takes the fuller one', () => {
+  const res = parsePastedText(`First Light
+Film Simulation: Provia
+Highlight: +1
+Second Light
+Film Simulation: Acros + R
+Highlight: -1
+Shadow: +2`);
+  assert.equal(res.recipe.name, 'Second Light');
+  assert.equal(res.recipe.filmSimulation, 'acrosR');
+});
