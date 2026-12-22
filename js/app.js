@@ -18,6 +18,8 @@ import { checklist, isDialSlot } from './guided.js';
 import { store } from './store.js';
 import { gradient } from './theme.js';
 import { icon } from './icons.js';
+import { isZip } from './recipepack.js';
+import { cachedURL, watchPhotos } from './photos.js';
 
 const NATIVE_REPO = 'https://github.com/davidkleinrock-bot/fuji-recipe-sync';
 const CAMERA = 'Fujifilm X-T30 III';
@@ -215,9 +217,15 @@ function filteredRecipes() {
   });
 }
 
+function photoHTML(key, alt = '') {
+  const u = cachedURL(key);
+  return `<img data-photo="${esc(key)}"${u ? ` src="${u}"` : ''} alt="${esc(alt)}" decoding="async">`;
+}
+
 function cardHTML(r) {
   return `<article class="card">
-    <div class="card-art" style="background:${gradient(r.filmSimulation)}">
+    <div class="card-art${r.photos?.length ? ' has-photo' : ''}" style="background:${gradient(r.filmSimulation)}">
+      ${r.photos?.length ? photoHTML(r.photos[0]) : ''}
       <div class="card-top">${recipeStatus(r)}</div>
       <div class="card-sim">${esc(sim(r.filmSimulation).name)}</div>
     </div>
@@ -291,7 +299,7 @@ function settingsView() {
       actionRow('shareLibraryText', 'text', 'Share Library as Text'),
       actionRow('restoreStarters', 'cards', 'Restore Starter Recipes'),
     ].join(''),
-    footer: `Library files use the same <b>.filmrecipes</b> format as the Film Recipes iPhone app, so recipes move between the two. Your ${plural(store.recipes.length, 'recipe')} live in this browser on this device — export a file now and then as a backup.`,
+    footer: `Library files use the same <b>.filmrecipes</b> format as the Film Recipes iPhone app, so recipes move between the two. You can also import a <b>.zip</b> of recipes with example photos; the photos stay on this device and aren’t part of the library file. Your ${plural(store.recipes.length, 'recipe')} live in this browser on this device — export a file now and then as a backup.`,
   })}
   ${group({
     header: 'Camera',
@@ -465,6 +473,7 @@ VIEWS.detail = {
           ${slots.length ? `<div class="chips">${icon('camera')}${slots.map((s) => `<span class="chip light">${esc(s)}</span>`).join('')}</div>` : ''}
         </div>
       </div>
+      ${r.photos?.length ? `<div class="photo-strip" role="group" aria-label="Example photos" tabindex="0">${r.photos.map((k, i) => photoHTML(k, `${r.name}, example photo ${i + 1}`)).join('')}</div>` : ''}
       ${group({ header: 'Film Simulation', body: [
         valueRow('Film Simulation', sim(r.filmSimulation).name),
         valueRow('Grain Effect', grainName(r.grain)),
@@ -492,6 +501,7 @@ VIEWS.detail = {
         r.exposureNote ? valueRow('Exposure Comp.', r.exposureNote) : '',
       ].join('') }) : ''}
       ${r.notes ? group({ header: 'Notes', body: `<div class="row"><div class="notes-text">${esc(r.notes)}</div></div>` }) : ''}
+      ${r.sourceURL ? group({ body: `<a class="row accent" href="${esc(r.sourceURL)}" target="_blank" rel="noopener noreferrer">${icon('link', 'icon row-icon')}<span class="grow">Recipe and photos from ${esc(new URL(r.sourceURL).hostname.replace(/^www\./, ''))}</span></a>` }) : ''}
       ${group({ body: [
         actionRow('preview', 'photo', 'Preview on a Photo', `data-id="${esc(r.id)}"`),
         actionRow('shareText', 'share', 'Share as Text', `data-id="${esc(r.id)}"`),
@@ -1512,6 +1522,15 @@ const INPUTS = {
     el.value = '';
     if (!f) return;
     try {
+      if (await isZip(f)) {
+        toast('Importing recipes and photos…', null, 600000);
+        const r = await store.importPack(f, (n, of) => toast(`Importing photos… ${n} of ${of}`, null, 600000));
+        ui.tab = 'recipes';
+        refresh();
+        scrollTo(0, 0);
+        toast(`Added ${plural(r.added, 'recipe')} and ${plural(r.photos, 'photo')}${r.updated ? `, updated ${r.updated}` : ''}`);
+        return;
+      }
       const { added, skipped } = store.importJSON(await f.text());
       refresh();
       toast(added || skipped
@@ -1598,6 +1617,7 @@ document.addEventListener('pointerdown', (ev) => {
 // MARK: - Start
 
 store.load();
+watchPhotos(document.body);
 renderTab();
 
 // Pick up a checklist that was in progress when the app was closed (iOS often

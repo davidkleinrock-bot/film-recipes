@@ -7,6 +7,7 @@ A home-screen web app for keeping Fujifilm film-simulation recipes and dialing t
 - **Set Up on Camera**: pick C1–C7 or FS1–FS3, then follow a checklist in the camera's IMAGE QUALITY SETTING menu order and tick each row. **My Camera** remembers what you put in each slot. **Load Camera** fills several C slots with one checklist that goes slot by slot.
 - **Preview on a Photo**: an approximate rendering of the recipe on your own photo or a built-in sample, with Original / Split / Recipe views.
 - **Import and export** `.filmrecipes` files in the same format as the native app, so recipes move between the two.
+- **Recipe packs**: import a `.zip` with a `recipes.json` and example photos. Photos show on the cards and recipe pages, and are stored only on the device (IndexedDB). No photos are included in this repo.
 - Works offline once installed. Light and dark mode. Scales with the iPhone's text size.
 
 ## Install on iPhone
@@ -49,6 +50,7 @@ Add `?nosw` to the URL to skip the service worker while developing. When you cha
 | `js/extractor.js` | Finds a recipe in page text or HTML (port of `RecipeTextExtractor.swift`) |
 | `js/duplicates.js` | Same-settings check (port of `Recipe+Duplicates.swift`) |
 | `js/recipefile.js` | `.filmrecipes` import and export, compatible with the native app's `RecipeFile` |
+| `js/recipepack.js`, `js/photos.js` | Recipe pack (zip) import and on-device photo storage |
 | `js/guided.js` | Camera checklist steps (port of `GuidedEntryView.swift`) |
 | `js/look.js` | Photo preview renderer (port of `FilmLook.swift`) |
 | `js/ocr.js` | Lazy Tesseract.js loader |

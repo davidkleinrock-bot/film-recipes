@@ -53,6 +53,7 @@ export function toSwiftRecipe(recipe) {
     isFavorite: !!r.isFavorite,
   };
   for (const k of INT_FIELDS) out[k] = Math.trunc(out[k]);
+  if (r.sourceURL) out.sourceURL = r.sourceURL; // extra key; the native app ignores it
   return out;
 }
 
@@ -97,6 +98,7 @@ export function fromSwiftRecipe(obj) {
     const n = Number(obj[k]);
     r[k] = Number.isFinite(n) ? n : 0;
   }
+  if (typeof obj.sourceURL === 'string' && /^https?:\/\//i.test(obj.sourceURL)) r.sourceURL = obj.sourceURL;
   // Swift's .iso8601 dates are strings; its default strategy is seconds since 2001-01-01.
   if (typeof obj.createdAt === 'string' && !Number.isNaN(new Date(obj.createdAt).getTime())) {
     r.createdAt = isoNow(new Date(obj.createdAt));

@@ -4,6 +4,8 @@
 import { starterRecipes } from './starters.js';
 import { clampRecipe, newId, isoNow } from './model.js';
 import { readFile, mergeImport, exportFile } from './recipefile.js';
+import { openZip, readPack, copyPhotos, mergePack } from './recipepack.js';
+import { savePhotos } from './photos.js';
 
 const KEYS = {
   recipes: 'filmRecipes.recipes.v1',
@@ -166,6 +168,20 @@ export const store = {
     this.recipes = out.recipes;
     this.save();
     return { added: out.added, skipped: out.skipped };
+  },
+
+  /** A zip of recipes with example photos. Photos are saved before the recipes that use them. */
+  async importPack(blob, onProgress) {
+    const files = await openZip(blob);
+    const incoming = await readPack(files);
+    const photos = await copyPhotos(files, incoming, savePhotos, onProgress);
+    const out = mergePack(this.recipes, incoming);
+    this.recipes = out.recipes;
+    this.save();
+    if (this.saveFailed) throw new Error('There isn’t enough space to save these recipes.');
+    // Ask the browser not to clear the library when the phone runs low on space.
+    navigator.storage?.persist?.().catch(() => {});
+    return { added: out.added, updated: out.updated, photos };
   },
 
   // Checklist progress, so a half-done checklist survives the app being closed.

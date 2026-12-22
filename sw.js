@@ -1,6 +1,6 @@
 // Service worker: caches the app shell for offline use. Bump VERSION whenever
 // any shell file changes so phones pick up the new copy.
-const VERSION = 'v1';
+const VERSION = 'v2';
 const SHELL_CACHE = `film-recipes-shell-${VERSION}`;
 const RUNTIME_CACHE = 'film-recipes-ocr-v1'; // Tesseract assets, cached after first use
 
@@ -16,6 +16,8 @@ const SHELL = [
   'js/duplicates.js',
   'js/starters.js',
   'js/recipefile.js',
+  'js/recipepack.js',
+  'js/photos.js',
   'js/guided.js',
   'js/store.js',
   'js/theme.js',
