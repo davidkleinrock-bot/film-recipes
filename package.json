@@ -1,0 +1,12 @@
+{
+  "name": "film-recipes-web",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Film Recipes as a home-screen web app: manage Fujifilm film-simulation recipes and dial them in by hand.",
+  "type": "module",
+  "scripts": {
+    "test": "node --test",
+    "serve": "python -m http.server 8000"
+  },
+  "license": "UNLICENSED"
+}
