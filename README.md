@@ -57,3 +57,9 @@ Add `?nosw` to the URL to skip the service worker while developing. When you cha
 | `sw.js`, `manifest.webmanifest`, `icons/` | Offline cache and home-screen install |
 
 Not affiliated with or endorsed by FUJIFILM Corporation.
+
+## `app/`: screens for the iPhone app
+
+The Film Recipes iPhone app loads its screens from `app/` on this site and keeps a copy on the phone, so changes here reach the app without a new install. They only run inside the app, which brings the recipes and photos.
+
+After changing anything in `app/`, run `node scripts/app-manifest.mjs` and commit the new `app/manifest.json`. Phones pick up a higher version when the app opens and show it the next time.

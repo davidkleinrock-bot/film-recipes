@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+  <title>Film Recipes</title>
+  <meta name="robots" content="noindex">
+  <meta name="color-scheme" content="light dark">
+  <meta name="format-detection" content="telephone=no">
+  <link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+  <div id="app">
+    <main id="tabview" class="tabview" tabindex="-1"></main>
+    <nav class="tabbar" role="tablist" aria-label="Sections"></nav>
+  </div>
+  <div id="layers"></div>
+  <div id="toast" class="toast" role="status" aria-live="polite"><span class="msg"></span><button type="button" hidden></button></div>
+  <script>
+    if (!window.__native) document.getElementById('tabview').textContent = 'These are the screens for the Film Recipes iPhone app. They only run inside it.';
+  </script>
+  <script type="module">
+    if (window.__native) import('./js/app.js');
+  </script>
+</body>
+</html>

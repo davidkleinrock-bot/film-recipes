@@ -1,0 +1,25 @@
+{
+  "web": 1,
+  "api": 1,
+  "files": {
+    "css/app.css": "c113702b67baff201754909397ed18ef26aac17d37a1b6860481b37d653d9a4a",
+    "index.html": "ee5b2d337d63604ef6db3c4d259c7bdc3727a13f9fe6cb955a435aa1a1b78f95",
+    "js/app.js": "fe43f7df2d184a9b374106004e17ede6d8fa579a17f173f40ec90f3c08df5658",
+    "js/duplicates.js": "ec9d94461598520d4ecb71eaf1570e93793c237f071ebb41957cc6c7b361afdb",
+    "js/extractor.js": "a8d3eafda571d8fd0c03c176e24c59ed428454e3ac5e53458fd61cb780c0280e",
+    "js/guided.js": "abe42391511ebf11c37df43d447a0e61644168022a1cb6cc3251bbd8146f4e6d",
+    "js/icons.js": "246f6df62e2a3fc6738fa631dd4e5a70124af60c9f4138e664cca65e73ec2365",
+    "js/look.js": "2b9d780b3a21e149f318adac29e1cfd6ad38e7340afaf34e95a823303fa6c105",
+    "js/model.js": "6a12d330ac769a28bfe2bff9b70947602c434c769729d0ac8d78e6c8970b362f",
+    "js/native.js": "08455235e6831da9bb931976ca2814a7ae962273013fbb53d1bf7e01e95d86df",
+    "js/parser.js": "44bf448448a9f2b5d3f72e5e9599e5897806ee7990eaeb1c07cbb65ece1ba5f2",
+    "js/photos.js": "2365addbf65093f522331bd40bbc1a0a6095a42240dd49156b7c99bab6884680",
+    "js/picks.js": "53464e8eecce845dc35cca720e4d6b25acea7cabaf8f48d97b6a2af4ad51b8bb",
+    "js/pool.js": "ce835f55bc20b9cc6885e9060bd27e1b1d054f8ea0db5b6788f4c44fb6482a04",
+    "js/recipefile.js": "7744f62bbae6a4a728c320aa05510d635cdb9583bd279bcf07f71872b4652705",
+    "js/starters.js": "48a5370449ae400076bbb27fbed14b945a2d58869f49e1d5a814e465b83a8e8f",
+    "js/store.js": "5e60b267ad56373f26365ced852542245759c2965b7fa57a5eef146c7f8b12af",
+    "js/taste.js": "cf8884dbc17c14924ee7922f27d1dce3d9521f855b49dd4c50a16d5768b5557e",
+    "js/theme.js": "5c13d3cedbf474d4fa5cae0bbac707d31c00e120aa192bba51848b99dc6a1bfc"
+  }
+}
