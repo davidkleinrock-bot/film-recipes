@@ -575,7 +575,7 @@ VIEWS.detail = {
       ].join('') })}`;
     return {
       nav: {
-        left: `<button type="button" class="back-btn" data-act="back">${icon('chevLeft')}<span>Recipes</span></button>`,
+        left: `<button type="button" class="back-btn" data-act="back">${icon('chevLeft')}<span>${{ taste: 'My Taste', camera: 'Camera' }[ui.tab] || 'Recipes'}</span></button>`,
         title: r.name,
         right: `<button type="button" class="icon-btn" data-act="fav" data-id="${esc(r.id)}" aria-pressed="${r.isFavorite}" aria-label="${r.isFavorite ? 'Unfavorite' : 'Favorite'}">${icon(r.isFavorite ? 'starFill' : 'star')}</button>
                 <button type="button" class="btn btn-plain bold" data-act="edit" data-id="${esc(r.id)}">Edit</button>`,
@@ -756,14 +756,21 @@ VIEWS.slotPicker = {
 
 // Pick a recipe for a slot (sheet)
 
+function pickerRows(q) {
+  const find = q.trim().toLowerCase();
+  const list = store.recipes.filter((r) => !find || `${r.name}\n${sim(r.filmSimulation).name}`.toLowerCase().includes(find));
+  return list.length
+    ? group({ body: list.map((r) => `<button type="button" class="row" data-act="pickRecipeForSlot" data-id="${esc(r.id)}">${badge(r.filmSimulation)}<span class="grow"><div>${esc(r.name)}</div><div class="subtitle">${esc(sim(r.filmSimulation).name)}</div></span><span class="chev">${icon('chevRight')}</span></button>`).join('') })
+    : '<p class="muted center">Nothing matches.</p>';
+}
+
 VIEWS.recipePicker = {
   kind: 'sheet',
+  static: true,
   render(layer) {
-    const list = store.recipes;
     return {
       nav: { left: '<button type="button" class="btn btn-plain" data-act="dismiss">Cancel</button>', title: `Recipe for ${layer.state.slot}` },
-      body: list.length ? group({ body: list.map((r) => `<button type="button" class="row" data-act="pickRecipeForSlot" data-id="${esc(r.id)}">${badge(r.filmSimulation)}<span class="grow"><div>${esc(r.name)}</div><div class="subtitle">${esc(sim(r.filmSimulation).name)}</div></span><span class="chev">${icon('chevRight')}</span></button>`).join('') })
-        : '<div class="empty"><h2>No Recipes</h2><p>Add a recipe first.</p></div>',
+      body: `<label class="search">${icon('search')}<span class="sr-only">Search recipes</span><input type="search" data-input="pickerSearch" placeholder="Search recipes or film sims" autocomplete="off" autocorrect="off" enterkeyhint="search"></label><div data-role="picker">${pickerRows('')}</div>`,
     };
   },
 };
@@ -1632,6 +1639,7 @@ const ACTIONS = {
 // MARK: - Inputs (data-input)
 
 const INPUTS = {
+  pickerSearch(el, layer) { $('[data-role="picker"]', layer.el).innerHTML = pickerRows(el.value); },
   search(el) {
     ui.search = el.value;
     $('#grid').innerHTML = gridHTML();

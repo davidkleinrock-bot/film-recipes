@@ -1,10 +1,10 @@
 {
-  "web": 1,
+  "web": 2,
   "api": 1,
   "files": {
     "css/app.css": "c113702b67baff201754909397ed18ef26aac17d37a1b6860481b37d653d9a4a",
     "index.html": "ee5b2d337d63604ef6db3c4d259c7bdc3727a13f9fe6cb955a435aa1a1b78f95",
-    "js/app.js": "fe43f7df2d184a9b374106004e17ede6d8fa579a17f173f40ec90f3c08df5658",
+    "js/app.js": "8146fe66661c5b9777f9207c9b6fc00e0266b7c358e226293ec429c38df0015d",
     "js/duplicates.js": "ec9d94461598520d4ecb71eaf1570e93793c237f071ebb41957cc6c7b361afdb",
     "js/extractor.js": "a8d3eafda571d8fd0c03c176e24c59ed428454e3ac5e53458fd61cb780c0280e",
     "js/guided.js": "abe42391511ebf11c37df43d447a0e61644168022a1cb6cc3251bbd8146f4e6d",
