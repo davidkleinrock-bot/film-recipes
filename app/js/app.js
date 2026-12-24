@@ -30,11 +30,6 @@ const CAMERA = 'Fujifilm X-T30 III';
 const $ = (sel, root = document) => root.querySelector(sel);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const plural = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
-const fmtDate = (iso) => {
-  const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return '';
-  return d.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: d.getFullYear() === new Date().getFullYear() ? undefined : 'numeric' });
-};
 const tickLabel = (v) => (v === 0 ? '0' : v > 0 ? `+${v}` : `−${-v}`);
 
 const FIELD_LABELS = {
@@ -330,18 +325,7 @@ function tasteView() {
 
 // MARK: My Camera
 
-function slotRow(slot) {
-  const a = store.slots[slot];
-  const r = a ? store.get(a.recipeID) : null;
-  const name = r ? r.name : a ? `${a.recipeName} (deleted)` : null;
-  return `<button type="button" class="row" data-act="slotTap" data-slot="${slot}">
-    <span class="slot-label-inline">${slot}</span>
-    ${r ? badge(r.filmSimulation) : ''}
-    <span class="grow">${name ? `<div>${esc(name)}</div><div class="subtitle">Set ${esc(fmtDate(a.date))}</div>` : '<span class="muted">Empty</span>'}</span>
-    <span class="chev">${icon('chevRight')}</span></button>`;
-}
-
-/** C1–C7: what will be sent, or what's there now. Tapping always means "choose a recipe". */
+/** C1–C7 and FS1–FS3: what will be sent, or what's there now. Tapping always means "choose a recipe". */
 function planRow(slot) {
   const next = store.get(store.plan[slot]);
   const a = store.slots[slot];
@@ -358,9 +342,10 @@ function cameraView() {
   const n = store.planned().length;
   return `
   <div class="large-title-row"><h1 class="large-title">Camera</h1></div>
-  ${group({ header: 'Pick now, plug in later', body: CUSTOM_SLOTS.map(planRow).join('') })}
   <button type="button" class="btn btn-primary btn-big" data-act="openNative" data-v="load" ${n ? '' : 'disabled'}>${icon('camera')} ${n ? `Send ${plural(n, 'Recipe')}` : 'Send to Camera'}</button>
-  <p class="group-footer center mb">${n ? 'Plug in the camera any time. Your picks stay here until they’re sent.' : 'Tap a slot to choose its recipe. The camera doesn’t need to be plugged in.'}</p>
+  <p class="group-footer center mb">${n ? 'Plug in the camera any time. Your picks stay here until they’re sent.' : 'Tap a slot below to choose its recipe. The camera doesn’t need to be plugged in.'}</p>
+  ${group({ header: 'Pick now, plug in later', body: CUSTOM_SLOTS.map(planRow).join(''), footer: 'To shoot: turn the film dial to <b>C</b>, press <kbd>Q</kbd> and choose a slot.' })}
+  ${group({ header: 'Film dial', body: DIAL_SLOTS.map(planRow).join(''), footer: 'To shoot: turn the film dial to FS1, FS2 or FS3.' })}
   ${group({ body: [
     actionRow('planFill', 'starFill', 'Fill with Favorites'),
     n ? actionRow('planClear', 'close', 'Clear My Picks', '', 'danger') : '',
@@ -369,7 +354,7 @@ function cameraView() {
     actionRow('openNative', 'camera', 'See What’s on the Camera', 'data-v="camera"'),
     actionRow('openNative', 'gear', 'Connection Settings', 'data-v="settings"'),
   ].join('') })}
-  ${group({ header: 'Film Simulation Dial (by hand)', body: DIAL_SLOTS.map(slotRow).join(''), footer: 'FS1–FS3 remember a recipe when MENU › IMAGE QUALITY SETTING › FS RECIPE is on.' })}`;
+`;
 }
 
 // MARK: Settings
@@ -790,6 +775,7 @@ VIEWS.planPicker = {
       body: `
         <div class="caption">${badge(r.filmSimulation)}<div><div style="font-weight:600">${esc(r.name)}</div><div class="subtitle">The camera doesn’t need to be plugged in yet.</div></div></div>
         ${group({ raw: true, body: `<div class="slot-grid">${CUSTOM_SLOTS.map(tile).join('')}</div>` })}
+        ${group({ header: 'Film dial', raw: true, body: `<div class="slot-grid">${DIAL_SLOTS.map(tile).join('')}</div>` })}
         ${group({ body: actionRow('sendNow', 'camera', 'Send Just This One Now', `data-id="${esc(r.id)}"`) })}`,
     };
   },
@@ -812,28 +798,6 @@ VIEWS.recipePicker = {
     return {
       nav: { left: '<button type="button" class="btn btn-plain" data-act="dismiss">Cancel</button>', title: `Recipe for ${layer.state.slot}` },
       body: `<label class="search">${icon('search')}<span class="sr-only">Search recipes</span><input type="search" data-input="pickerSearch" placeholder="Search recipes or film sims" autocomplete="off" autocorrect="off" enterkeyhint="search"></label>${layer.state.plan && store.plan[layer.state.slot] ? group({ body: actionRow('planRemove', 'close', `Don’t Change ${layer.state.slot}`, '', 'danger') }) : ''}<div data-role="picker">${pickerRows('')}</div>`,
-    };
-  },
-};
-
-// Slot actions (compact sheet)
-
-VIEWS.slotMenu = {
-  kind: 'sheet',
-  variant: 'compact',
-  render(layer) {
-    const { slot } = layer.state;
-    const a = store.slots[slot];
-    const r = a ? store.get(a.recipeID) : null;
-    const action = (act, iconName, t, extra = '') => `<button type="button" class="action" data-act="${act}" data-slot="${slot}" ${extra}><span class="action-icon">${icon(iconName)}</span><span class="t">${t}</span></button>`;
-    return {
-      nav: { left: '<button type="button" class="btn btn-plain" data-act="dismiss">Cancel</button>', title: r ? `${slot} · ${r.name}` : `${slot} · ${a?.recipeName || ''}` },
-      body: `<div class="action-list">
-        ${r ? action('slotOpen', 'cards', 'Open Recipe', `data-id="${esc(r.id)}"`) : ''}
-        ${r ? action('slotAgain', 'checklist', 'Walk Through Again', `data-id="${esc(r.id)}"`) : ''}
-        ${action('slotReplace', 'slots', 'Put a Different Recipe Here')}
-        ${action('slotClear', 'trash', `Clear ${slot}`)}
-      </div>`,
     };
   },
 };
@@ -1590,22 +1554,6 @@ const ACTIONS = {
     if (slotted.length === 1) toast(`${slotted[0].slot} now holds “${slotted[0].recipe.name}”`);
     else if (slotted.length) toast(`${plural(slotted.length, 'slot')} set — see My Camera`);
   },
-  slotTap(el) {
-    const slot = el.dataset.slot;
-    if (store.slots[slot]) openLayer('slotMenu', { slot });
-    else openLayer('recipePicker', { slot });
-  },
-  slotOpen(el, layer) { closeLayer(layer, { silent: true }); openRecipe(el.dataset.id); },
-  slotAgain(el, layer) {
-    closeLayer(layer, { silent: true });
-    startChecklist([{ slot: el.dataset.slot, recipeId: el.dataset.id }]);
-  },
-  slotReplace(el, layer) { closeLayer(layer, { silent: true }); openLayer('recipePicker', { slot: el.dataset.slot }); },
-  slotClear(el, layer) {
-    store.clearSlot(el.dataset.slot);
-    closeLayer(layer);
-    toast(`Cleared ${el.dataset.slot}`);
-  },
   pickRecipeForSlot(el, layer) {
     const { slot, plan } = layer.state;
     if (plan) {
@@ -1631,7 +1579,8 @@ const ACTIONS = {
   planFill() {
     const list = store.recipes.filter((r) => r.isFavorite).slice(0, 7);
     if (!list.length) { toast('No favorites yet. Tap the star on a recipe.'); return; }
-    store.setPlan(Object.fromEntries(list.map((r, k) => [CUSTOM_SLOTS[k], r.id])));
+    const dial = Object.entries(store.plan).filter(([slot]) => DIAL_SLOTS.includes(slot));
+    store.setPlan(Object.fromEntries([...list.map((r, k) => [CUSTOM_SLOTS[k], r.id]), ...dial]));
     refresh();
   },
   planClear() {
@@ -1827,7 +1776,7 @@ const routes = {
   editor: () => openEditor(store.recipes[0], false),
   preview: () => openLayer('preview', { recipeId: store.recipes[0].id, mode: 'split', split: 0.5 }),
   load: () => { store.setPlan({ C1: store.recipes[0].id, C2: store.recipes[1].id, C3: store.recipes[2].id }); openNative('load'); },
-  plan: () => { store.setPlan({ C1: store.recipes[0].id, C3: store.recipes[2].id }); ui.tab = 'camera'; renderTab(); },
+  plan: () => { store.setPlan({ C1: store.recipes[0].id, C3: store.recipes[2].id, FS2: store.recipes[4].id }); ui.tab = 'camera'; renderTab(); },
   slot: () => { openRecipe(store.recipes[0].id); openLayer('planPicker', { recipeId: store.recipes[0].id }); },
   update: () => ACTIONS.checkUpdate(),
 };
