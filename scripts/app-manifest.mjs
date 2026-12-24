@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 
 const dir = fileURLToPath(new URL('../app/', import.meta.url));
 /** Raise only when the screens need something an older installed app doesn't have. */
-const API = 1;
+const API = 2;
 
 export function build() {
   const files = {};

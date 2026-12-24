@@ -648,3 +648,5 @@ label.btn.disabled { pointer-events: none; }
 .pick-card .pick-name { flex: 1; min-width: 0; padding: 0.7rem 1rem; display: flex; flex-direction: column; }
 .pick-card > .icon { margin-right: 0.75rem; color: var(--label-3); }
 .pick-card + .group { margin-top: 1.5rem; }
+
+.subtitle.accent-text { color: var(--accent); font-weight: 600; }

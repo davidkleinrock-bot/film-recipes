@@ -24,6 +24,8 @@ export const store = {
   recipes: [],
   /** { "C1": { recipeID, recipeName, date }, … } — same shape as the native app. */
   slots: {},
+  /** What to send next time the camera is plugged in: { "C1": recipeID, … }. */
+  plan: {},
   recentlyDeleted: [],
   /** Taste swipes in order: { id, v } with v 1 like, 0 nope, null skipped. */
   swipes: [],
@@ -40,9 +42,10 @@ export const store = {
   },
 
   /** Take the app's copy after it changed there (an import, a send, a restored backup). */
-  fromNative({ recipes, slots }) {
+  fromNative({ recipes, slots, plan }) {
     this.recipes = recipes.map(fromApp);
     this.slots = slots || {};
+    this.plan = plan || {};
   },
 
   save() {
@@ -148,6 +151,21 @@ export const store = {
   clearSlot(slot) {
     delete this.slots[slot];
     this.save();
+  },
+
+  /** Slots with a recipe waiting, in order. A deleted recipe no longer counts. */
+  planned() {
+    return Object.keys(this.plan).sort().map((slot) => ({ slot, recipe: this.get(this.plan[slot]) })).filter((p) => p.recipe);
+  },
+
+  setPlan(plan) {
+    this.plan = plan;
+    post('plan', { plan: JSON.stringify(plan) });
+  },
+
+  planSlot(slot, recipeId) {
+    const { [slot]: _, ...rest } = this.plan;
+    this.setPlan(recipeId ? { ...rest, [slot]: recipeId } : rest);
   },
 
   slotsHolding(recipeId) {

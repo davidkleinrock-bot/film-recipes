@@ -1,10 +1,10 @@
 {
-  "web": 2,
-  "api": 1,
+  "web": 3,
+  "api": 2,
   "files": {
-    "css/app.css": "c113702b67baff201754909397ed18ef26aac17d37a1b6860481b37d653d9a4a",
+    "css/app.css": "0515768028b012399354f9ecfe35453fd437b4134541a81cf5cf23fdd7160465",
     "index.html": "ee5b2d337d63604ef6db3c4d259c7bdc3727a13f9fe6cb955a435aa1a1b78f95",
-    "js/app.js": "8146fe66661c5b9777f9207c9b6fc00e0266b7c358e226293ec429c38df0015d",
+    "js/app.js": "9b1e248e4a3154ed6a85c32ded66b7f13d0a5854843129905834eab761422e1a",
     "js/duplicates.js": "ec9d94461598520d4ecb71eaf1570e93793c237f071ebb41957cc6c7b361afdb",
     "js/extractor.js": "a8d3eafda571d8fd0c03c176e24c59ed428454e3ac5e53458fd61cb780c0280e",
     "js/guided.js": "abe42391511ebf11c37df43d447a0e61644168022a1cb6cc3251bbd8146f4e6d",
@@ -18,7 +18,7 @@
     "js/pool.js": "ce835f55bc20b9cc6885e9060bd27e1b1d054f8ea0db5b6788f4c44fb6482a04",
     "js/recipefile.js": "7744f62bbae6a4a728c320aa05510d635cdb9583bd279bcf07f71872b4652705",
     "js/starters.js": "48a5370449ae400076bbb27fbed14b945a2d58869f49e1d5a814e465b83a8e8f",
-    "js/store.js": "5e60b267ad56373f26365ced852542245759c2965b7fa57a5eef146c7f8b12af",
+    "js/store.js": "03414112baa95aa2b7427352a19a53e6429b0914716f44bd49a77eaaa333fd20",
     "js/taste.js": "cf8884dbc17c14924ee7922f27d1dce3d9521f855b49dd4c50a16d5768b5557e",
     "js/theme.js": "5c13d3cedbf474d4fa5cae0bbac707d31c00e120aa192bba51848b99dc6a1bfc"
   }
